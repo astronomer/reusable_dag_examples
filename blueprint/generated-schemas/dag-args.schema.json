@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schedule": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Schedule"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "start_date": {
+      "default": "2026-07-01T00:00:00-05:00",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "catchup": {
+      "default": false,
+      "title": "Catchup",
+      "type": "boolean"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "owner": {
+      "default": "data-team",
+      "title": "Owner",
+      "type": "string"
+    },
+    "retries": {
+      "default": 2,
+      "minimum": 0,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "dag_id": {
+      "type": "string",
+      "description": "Unique DAG identifier"
+    },
+    "steps": {
+      "type": "object",
+      "description": "Blueprint step definitions",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "title": "DAG",
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "templateType": "dag_args",
+  "required": [
+    "steps",
+    "dag_id"
+  ]
+}

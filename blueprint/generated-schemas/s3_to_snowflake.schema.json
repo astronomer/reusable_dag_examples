@@ -1,0 +1,184 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "s3_bucket": {
+      "description": "S3 bucket containing landing files",
+      "title": "S3 Bucket",
+      "type": "string"
+    },
+    "stage": {
+      "description": "Snowflake external stage that points at the source bucket",
+      "title": "Stage",
+      "type": "string"
+    },
+    "table": {
+      "description": "Target Snowflake table",
+      "title": "Table",
+      "type": "string"
+    },
+    "file_format": {
+      "description": "Snowflake file format name or inline file format",
+      "title": "File Format",
+      "type": "string"
+    },
+    "aws_conn_id": {
+      "default": "aws_default",
+      "title": "Aws Conn Id",
+      "type": "string"
+    },
+    "snowflake_conn_id": {
+      "default": "snowflake_default",
+      "title": "Snowflake Conn Id",
+      "type": "string"
+    },
+    "snowflake_schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snowflake Schema"
+    },
+    "database": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Database"
+    },
+    "warehouse": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Warehouse"
+    },
+    "role": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Role"
+    },
+    "prefix": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "S3 and stage-relative prefix to load",
+      "title": "Prefix"
+    },
+    "pattern": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Snowflake COPY pattern",
+      "title": "Pattern"
+    },
+    "copy_options": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Snowflake COPY options",
+      "title": "Copy Options"
+    },
+    "validation_mode": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Snowflake COPY validation mode",
+      "title": "Validation Mode"
+    },
+    "blueprint": {
+      "type": "string",
+      "const": "s3_to_snowflake",
+      "description": "The blueprint template to use"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "The blueprint version"
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Steps that must complete before this step runs",
+      "default": []
+    },
+    "trigger_rule": {
+      "type": "string",
+      "enum": [
+        "all_done",
+        "all_done_min_one_success",
+        "all_done_setup_success",
+        "all_failed",
+        "all_skipped",
+        "all_success",
+        "always",
+        "none_failed",
+        "none_failed_min_one_success",
+        "none_skipped",
+        "one_done",
+        "one_failed",
+        "one_success"
+      ],
+      "description": "Trigger rule for this step (default: all_success)"
+    }
+  },
+  "required": [
+    "blueprint",
+    "version",
+    "s3_bucket",
+    "stage",
+    "table",
+    "file_format"
+  ],
+  "title": "s3_to_snowflake",
+  "type": "object",
+  "templateType": "blueprint",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

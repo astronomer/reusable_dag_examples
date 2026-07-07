@@ -1,0 +1,17 @@
+.git
+.env
+.DS_Store
+.idea/
+.venv/
+*.lock
+airflow_settings.yaml
+__pycache__/
+astro
+.venv
+.astro/standalone/
+airflow-webserver.pid
+webserver_config.py
+airflow.cfg
+airflow.db
+.astro/*.local.yml
+.astro/*.local.yaml

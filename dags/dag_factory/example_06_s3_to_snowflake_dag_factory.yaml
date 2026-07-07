@@ -1,0 +1,67 @@
+# Example 6: Define a DAG declaratively with Astronomer's dag-factory library.
+#
+# dag-factory is different from the Python factory function in Example 1. Here,
+# the DAG and its tasks are described in YAML, and dags/example_06_load_dag_factory.py
+# calls dagfactory.load_yaml_dags(...) to turn this file into an Airflow DAG.
+
+# The top-level `default` block applies shared settings to every DAG in this
+# YAML file. This keeps repeated defaults out of each DAG definition.
+default:
+  default_args:
+    owner: data-team
+    retries: 2
+    start_date:
+      __type__: datetime.datetime
+      year: 2026
+      month: 7
+      day: 1
+  catchup: false
+  tags:
+    - example
+    - s3
+    - snowflake
+    - dag-factory
+
+# Every other top-level key is a DAG ID.
+example_06_s3_to_snowflake_dag_factory:
+  description: Load S3 files into Snowflake from a dag-factory YAML definition.
+  schedule: "@daily"
+  render_template_as_native_obj: true
+
+  # dag-factory uses a list of task definitions. Each task names the operator by
+  # full import path, then passes the remaining keys as operator kwargs.
+  tasks:
+    # S3ListOperator lists the files available for this run and returns the list
+    # through XCom. Downstream tasks can read that list with ti.xcom_pull(...).
+    - task_id: list_landing_files
+      operator: airflow.providers.amazon.aws.operators.s3.S3ListOperator
+      bucket: example-landing-bucket
+      prefix: "orders/{{ ds_nodash }}/"
+      aws_conn_id: aws_default
+
+    # PythonOperator reads the S3 list from XCom and returns a small manifest.
+    # The helper function lives outside dags/ so the YAML stays declarative.
+    - task_id: build_load_manifest
+      operator: airflow.providers.standard.operators.python.PythonOperator
+      python_callable_name: build_load_manifest
+      python_callable_file: /usr/local/airflow/include/dag_factory_helpers.py
+      op_args:
+        - "{{ ti.xcom_pull(task_ids='list_landing_files') }}"
+      dependencies:
+        - list_landing_files
+
+    # The Snowflake operator performs the actual COPY INTO from the same prefix
+    # that was listed by the first task.
+    - task_id: copy_into_snowflake
+      operator: airflow.providers.snowflake.transfers.copy_into_snowflake.CopyFromExternalStageToSnowflakeOperator
+      snowflake_conn_id: snowflake_default
+      stage: RAW_ORDERS_STAGE
+      prefix: "orders/{{ ds_nodash }}/"
+      table: ORDERS_RAW
+      schema: RAW
+      database: ANALYTICS
+      warehouse: LOAD_WH
+      file_format: CSV_FILE_FORMAT
+      copy_options: "ON_ERROR = CONTINUE"
+      dependencies:
+        - build_load_manifest

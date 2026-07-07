@@ -1,0 +1,37 @@
+# Example 5: Compose a DAG from YAML using Blueprint.
+#
+# This file is not Python, but Airflow still sees the DAG because dags/loader.py
+# calls build_all_dags(). Blueprint validates these fields with Pydantic models
+# from dags/blueprints/ before constructing the Airflow DAG.
+
+dag_id: example_05_s3_to_snowflake_blueprint
+schedule: "@daily"
+description: "Load daily S3 landing files into Snowflake using a reusable Blueprint."
+start_date: "2026-07-01T00:00:00-05:00"
+catchup: false
+tags:
+  - example
+  - s3
+  - snowflake
+  - blueprint
+owner: data-team
+retries: 2
+
+steps:
+  # The step name becomes the TaskGroup ID rendered by the Blueprint.
+  load_orders:
+    # This references S3ToSnowflake.name in dags/blueprints/s3_to_snowflake.py.
+    blueprint: s3_to_snowflake
+    s3_bucket: example-landing-bucket
+    aws_conn_id: aws_default
+    stage: RAW_ORDERS_STAGE
+    # Blueprint supports Jinja. context.ds_nodash becomes an Airflow template
+    # expression so each run reads from that run's logical-date partition.
+    prefix: "orders/{{ context.ds_nodash }}/"
+    table: ORDERS_RAW
+    snowflake_schema: RAW
+    database: ANALYTICS
+    warehouse: LOAD_WH
+    file_format: CSV_FILE_FORMAT
+    copy_options: "ON_ERROR = CONTINUE"
+    snowflake_conn_id: snowflake_default
